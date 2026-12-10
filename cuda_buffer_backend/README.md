@@ -1,8 +1,3 @@
-<!--
-Copyright 2026 Open Source Robotics Foundation, Inc.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # cuda_buffer_backend
 
 CUDA buffer backend plugin for the ROS 2 Buffer system. Enables zero-copy GPU memory sharing between publishers and subscribers on the same host using CUDA VMM (Virtual Memory Management).
@@ -46,9 +41,9 @@ source install/setup.sh
 
 ### Rust bindings
 
-`cuda_buffer_rs` is optional and requires a source build: the tested Bloom
-0.14.4 workflow rejects the `ament_cargo` build type, and installing
-`colcon-ros-cargo` does not add Bloom support. rosdep has no keys for its Rust
+`cuda_buffer_rs` is optional and requires a source build: Bloom 0.14.4 rejects
+the `ament_cargo` build type, and installing `colcon-ros-cargo` does not add
+Bloom support. rosdep has no keys for its Rust
 dependencies, so clone them into the same `src/` directory, at revisions with
 buffer support:
 
@@ -202,6 +197,14 @@ cuda_buffer_backend::ReadHandle rh =
   const and mutable arguments (const-ref binding). `ReadHandle::get_ptr()` returns
   `const uint8_t *` — the type system prevents subscribers from writing
   through the handle.
+
+Two rules hold for C++, Python and Rust callers:
+
+- A null `cudaStream_t` is CUDA default stream 0. A handle acquired on it
+  waits for earlier accesses and records its own, as on any other stream.
+- A buffer received from another process is already write-finalized.
+  `from_output_buffer` on it throws `CudaError`. Read it with
+  `from_input_buffer`, or allocate a new buffer to write.
 
 ### Python (rclpy)
 
