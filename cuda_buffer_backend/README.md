@@ -20,8 +20,13 @@ and implementation details.
   in the Buffer-enabled ROS workspace. Install `colcon-cargo`,
   `colcon-ros-cargo`, and `cargo-ament-build` for Rust ROS packages.
   Cargo downloads `cuda-core` 0.3.1, `cxx`, and `cxx-build` from crates.io.
-  The CXX bridges compile against the installed ROS and CUDA headers and link
+  The CXX bridge compiles against the installed ROS and CUDA headers and links
   the native backend libraries.
+  `rosidl_buffer` must provide the C helpers that report errors by return code
+  (`rosidl_buffer_uint8_copy_to_cpu` and its siblings in
+  `rosidl_buffer/c_helpers.h`). Without them `rosidl_runtime_rs` has no buffer
+  support and `cuda_buffer_rs` fails to build on unresolved
+  `rosidl_runtime_rs::Buffer` imports.
   Regenerate all Rust interfaces visible in the sourced workspace with the
   matching generator; `ros-env` also discovers interfaces from underlays.
 
@@ -44,8 +49,8 @@ source install/setup.sh
 `cuda_buffer_rs` is optional and requires a source build: the tested Bloom
 0.14.4 workflow rejects the `ament_cargo` build type, and installing
 `colcon-ros-cargo` does not add Bloom support. rosdep has no keys for its Rust
-dependencies, so clone them into the same `src/` directory, at revisions that
-include the `rosidl-buffer` feature:
+dependencies, so clone them into the same `src/` directory, at revisions with
+buffer support:
 
 - [rosidl_runtime_rs](https://github.com/ros2-rust/rosidl_runtime_rs)
 - [rosidl_rust](https://github.com/ros2-rust/rosidl_rust) (`rosidl_generator_rs`)
@@ -387,8 +392,6 @@ To use backend storage, use the generated `msg::buffer` representation, such as
 `sensor_msgs::msg::buffer::Image`. Its `data` field is a
 `rosidl_runtime_rs::Buffer<u8>`, rather than the `Vec<u8>` in the ordinary
 `sensor_msgs::msg::Image`.
-
-Enable the `rosidl-buffer` Cargo feature on `rclrs` for the examples below.
 
 #### Publisher (direct write, zero-copy)
 

@@ -16,13 +16,13 @@ pub(crate) mod ffi {
     unsafe extern "C++" {
         include!("cuda_buffer_rs/src/bridge.hpp");
 
-        #[namespace = "rosidl_runtime_rs"]
-        type CxxBuffer = rosidl_runtime_rs::native::CxxBuffer;
+        type CxxBuffer;
         type CxxReadHandle;
         type CxxWriteHandle;
 
         fn internal_stream(error: &mut NativeErrorKind) -> Result<usize>;
         fn allocate(size: usize, error: &mut NativeErrorKind) -> Result<UniquePtr<CxxBuffer>>;
+        fn size(self: &CxxBuffer) -> usize;
         fn is_cuda_backed(buffer: &CxxBuffer) -> bool;
         fn device_id(buffer: &CxxBuffer, error: &mut NativeErrorKind) -> Result<i32>;
 

@@ -325,8 +325,7 @@ mod typed {
         let context = CudaContext::new(0).unwrap();
         for stream in [context.default_stream(), context.new_stream().unwrap()] {
             let values = [1u8, 2, 3, 4];
-            let native = rosidl_runtime_rs::native::ffi::create_cpu(&values).unwrap();
-            let opaque = rosidl_runtime_rs::native::into_buffer(native).unwrap();
+            let opaque = rosidl_runtime_rs::native::create_cpu(&values).unwrap();
             for mut buffer in [Buffer::from(&values[..]), opaque] {
                 let owner = buffer.as_sequence().rosidl_buffer_ptr();
                 let input = from_input_buffer::<u8>(&buffer, &stream).unwrap();

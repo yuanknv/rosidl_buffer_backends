@@ -13,7 +13,7 @@
 #[cfg_attr(not(feature = "cuda-core"), allow(dead_code))]
 mod bridge;
 use bridge::ffi;
-use rosidl_runtime_rs::native::CxxBuffer;
+use ffi::CxxBuffer;
 
 #[cfg(feature = "cuda-core")]
 mod cuda_core_adapter;
@@ -142,10 +142,15 @@ pub unsafe fn is_cuda_backed(buffer: *const c_void) -> bool {
 /// Uses the native CUDA pool without acquiring a handle or copying data.
 /// Initialize the output through `from_output_buffer` before publishing it.
 pub fn allocate_buffer(byte_count: usize) -> Result<Buffer<u8>> {
-    let buffer = native_call(|error| ffi::allocate(byte_count, error))?;
-    rosidl_runtime_rs::native::into_buffer(buffer).map_err(|error| CudaBufferError {
-        kind: ErrorKind::Other,
-        message: error.to_string(),
+    let buffer = native_call(|error| ffi::allocate(byte_count, error))?.into_raw();
+    // SAFETY: the allocation is live and this function is its only owner.
+    unsafe { rosidl_runtime_rs::native::into_buffer(buffer.cast()) }.map_err(|error| {
+        // SAFETY: the transfer failed, so the allocation is still owned here.
+        drop(unsafe { cxx::UniquePtr::from_raw(buffer) });
+        CudaBufferError {
+            kind: ErrorKind::Other,
+            message: error.to_string(),
+        }
     })
 }
 

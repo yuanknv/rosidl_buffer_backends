@@ -18,7 +18,7 @@ SPDX-License-Identifier: Apache-2.0
 
   <build_depend>libclang-dev</build_depend>
   <build_export_depend>libclang-dev</build_export_depend>
-  <depend version_gte="13">nvidia-cuda</depend>
+  <depend version_gte="13">cuda-toolkit</depend>
   <depend>cuda_buffer</depend>
   <depend>cuda_buffer_backend</depend>
   <depend>rosidl_buffer</depend>

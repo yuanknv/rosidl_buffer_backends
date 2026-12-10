@@ -10,12 +10,12 @@
 #include <utility>
 
 #include "cuda_buffer/cuda_buffer_api.hpp"
-#include "rosidl_runtime_rs/src/buffer_bridge.hpp"
+#include "rosidl_buffer/buffer.hpp"
 
 namespace cuda_buffer_rs
 {
 enum class NativeErrorKind : uint8_t;
-using rosidl_runtime_rs::CxxBuffer;
+using CxxBuffer = rosidl::Buffer<uint8_t>;
 
 class CxxReadHandle
 {

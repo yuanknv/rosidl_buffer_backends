@@ -111,7 +111,8 @@ void CxxWriteHandle::copy_from(
   const uint8_t * source, size_t size, uintptr_t stream, int32_t kind)
 {
   cuda_buffer_backend::to_buffer(
-    source, size, handle_, reinterpret_cast<cudaStream_t>(stream), static_cast<cudaMemcpyKind>(kind));
+    source, size, handle_, reinterpret_cast<cudaStream_t>(stream),
+    static_cast<cudaMemcpyKind>(kind));
 }
 
 void copy_to_buffer(
